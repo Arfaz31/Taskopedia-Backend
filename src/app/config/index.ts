@@ -36,4 +36,5 @@ export default {
   },
   email_sender_user: process.env.EMAIL_SENDER_USER,
   email_sender_pass: process.env.EMAIL_SENDER_PASS,
+  verify_ui_link: process.env.VERIFY_UI_LINK,
 }

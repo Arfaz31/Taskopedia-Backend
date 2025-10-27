@@ -4,7 +4,8 @@ import { ILogin, IRegister } from './auth.interface';
 import httpStatus, { status } from 'http-status';
 import bcrypt from 'bcryptjs';
 import jwt, { JwtPayload } from 'jsonwebtoken';
-// import { sendEmail } from "../../utils/sendEmail";
+import { sendEmail } from '../../utils/sendEmail';
+import { verifyEmailHtml } from '../../view/verifyEmail';
 // import { resetHtmlBody } from '../../view/resetPassword'
 import { Customers } from '../Customers/customers.model';
 import config from '../../config';
@@ -77,7 +78,19 @@ const registerUser = async (password: string, payload: IRegister) => {
       config.jwt.jwt_refresh_secret as string,
       config.jwt.jwt_refresh_expirein as string,
     );
+    // Send verification email
+    const verifyUILink = `${config.verify_ui_link}?email=${createdUser[0].email}&token=${accessToken}`;
+    const emailHtml = verifyEmailHtml(
+      createdCustomer[0].fullName,
+      verifyUILink,
+    );
 
+    await sendEmail(
+      createdUser[0].email,
+      emailHtml,
+      'Verify Your Email - Taskopedia',
+      `Welcome to Taskopedia! Please verify your email address to complete your registration.`,
+    );
     return {
       accessToken,
       refreshToken,
@@ -105,6 +118,10 @@ const login = async (payload: ILogin) => {
   const customer = await Customers.findOne({ user: user._id });
   if (!customer) {
     throw new AppError(httpStatus.NOT_FOUND, 'Customer not found');
+  }
+
+  if (!user.isVerified) {
+    throw new AppError(httpStatus.UNAUTHORIZED, 'User has not verified yet');
   }
 
   const isPasswordMatched = await bcrypt.compare(
@@ -588,6 +605,37 @@ const updatePasswordForStaff = async (payload: any, user: any) => {
   };
 };
 
+//VERIFY EMAIL
+const verifyEmail = async (email: string, token: string) => {
+  try {
+    const decoded = jwtHelper.verifyToken(
+      token,
+      config.jwt.jwt_access_secret as string,
+    ) as JwtPayload;
+
+    if (decoded.email !== email) {
+      throw new AppError(httpStatus.BAD_REQUEST, 'Invalid verification link');
+    }
+
+    const user = await User.findOne({ email, isDeleted: false });
+    if (!user) {
+      throw new AppError(httpStatus.NOT_FOUND, 'User not found');
+    }
+
+    if (user.isVerified) {
+      return { message: 'Email already verified' };
+    }
+
+    await User.findByIdAndUpdate(user._id, { isVerified: true });
+
+    return { message: 'Email verified successfully! Welcome to Taskopedia.' };
+  } catch (error) {
+    throw new AppError(
+      httpStatus.BAD_REQUEST,
+      'Invalid or expired verification link. Please contact support if you need assistance.',
+    );
+  }
+};
 export const AuthService = {
   registerUser,
   login,
@@ -595,6 +643,7 @@ export const AuthService = {
   forgetPasswordLink,
   resetPassword,
   updatePasswordForStaff,
+  verifyEmail,
 
   //   googleLogin,
   //   verifyOtp,

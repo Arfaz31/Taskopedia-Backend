@@ -1,20 +1,13 @@
-// import mongoose, { get } from "mongoose";
-// import { ICustomer } from "../Customers/customers.interface";
-// import { IUser } from "./user.interface";
-// import { User } from "./user.model";
-// import { AppError } from "../../Error/AppError";
-// import httpStatus from "http-status";
-// import { Customers } from "../Customers/customers.model";
-// import { jwtHelper } from "../../utils/jwtHelper";
-// import config from "../../config";
-// import { UserRole } from "./user.contant";
-// import { Admin } from "../Admin/admin.model";
-// import { IAdmin } from "../Admin/admin.interface";
+import { User } from './user.model';
+import { AppError } from '../../Error/AppError';
+import httpStatus from 'http-status';
+import { Customers } from '../Customers/customers.model';
 
-// import { v4 as uuidv4 } from "uuid";
+import { UserRole } from './user.contant';
+import { Admin } from '../Admin/admin.model';
 
-// import QueryBuilder from "../../builder/QueryBuilder";
-// import { Request } from "express";
+import QueryBuilder from '../../builder/QueryBuilder';
+import { Request } from 'express';
 
 // export const generateUserId = (name: string): string => {
 //   const cleanName = name.trim().split(" ").join("").toLowerCase();
@@ -22,124 +15,35 @@
 //   return `${cleanName}-${shortUuid}`;
 // };
 
-// //create-admin
-// // const createAdmin = async (payload: any) => {
-// //   const userName = generateUserId(payload.fullName);
-
-// //   const existingUser = await User.findOne({ email: payload.email });
-// //   if (existingUser) {
-// //     throw new AppError(httpStatus.BAD_REQUEST, "User already exists");
-// //   }
-
-// //   const userData: Partial<IUser> = {};
-
-// //   //user-data
-// //   userData.email = payload.email;
-// //   userData.contactNumber = payload.contactNumber;
-// //   userData.password = payload.password;
-// //   userData.role = UserRole.admin;
-
-// //   const session = await mongoose.startSession();
-// //   try {
-// //     session.startTransaction();
-// //     const createUser = await User.create([userData], { session });
-
-// //     if (!createUser.length) {
-// //       throw new AppError(httpStatus.BAD_REQUEST, "Account Registration failed");
-// //     }
-
-// //     if (createUser.length > 0) {
-// //       payload.user = createUser[0]._id;
-// //       const createAdmin = await Admin.create([payload], { session });
-
-// //       if (!createAdmin.length) {
-// //         throw new AppError(
-// //           httpStatus.BAD_REQUEST,
-// //           "Account Registration failed"
-// //         );
-// //       }
-
-// //       await session.commitTransaction();
-// //       await session.endSession();
-
-// //       return createAdmin;
-// //     }
-// //   } catch (error: any) {
-// //     await session.abortTransaction();
-// //     await session.endSession();
-// //     throw new Error(error);
-// //   }
-// // };
-
-// //get all Admin
-// // const getAllAdmin = async (query: Record<string, unknown>) => {
-// //   const searchableFields = ["fullName", "email"];
-// //   const adminQuery = await new QueryBuilder(
-// //     Admin.find().populate("user"),
-// //     query
-// //   )
-// //     .search(searchableFields)
-// //     .filter()
-// //     .sort()
-// //     .pagination()
-// //     .fields().modelQuery;
-
-// //   const count = await new QueryBuilder(Admin.find(), query).countTotal();
-// //   return {
-// //     count,
-// //     adminQuery,
-// //   };
-// // };
-
 // //get all user
-// // const getAllCustomersFromDB = async (query: Record<string, unknown>) => {
-// //   const searchableFields = ['fullName', 'email', 'contactNumber', 'address']
-
-// //   const customerQuery = await new QueryBuilder(
-// //     Customers.find().populate('user'),
-// //     query
-// //   )
-// //     .search(searchableFields)
-// //     .filter()
-// //     .sort()
-// //     .pagination()
-// //     .fields().modelQuery
-
-// //   const count = await new QueryBuilder(Customers.find(), query).countTotal()
-
-// //   return {
-// //     count,
-// //     customerQuery,
-// //   }
-// // }
 
 // //Get me
-// // const getMe = async (req: Request) => {
-// //   const userID = req.user.userId
+const getMe = async (req: Request) => {
+  const userID = req.user.userId;
 
-// //   const isUserExist = await User.findOne({ _id: userID })
-// //   if (!isUserExist) {
-// //     throw new AppError(httpStatus.BAD_REQUEST, 'User not found')
-// //   }
+  const isUserExist = await User.findOne({ _id: userID });
+  if (!isUserExist) {
+    throw new AppError(httpStatus.BAD_REQUEST, 'User not found');
+  }
 
-// //   if (isUserExist.role === UserRole.admin) {
-// //     const getProfile = await Admin.findOne({ user: isUserExist._id }).populate(
-// //       'user'
-// //     )
-// //     return getProfile
-// //   } else if (isUserExist.role === UserRole.customer) {
-// //     const getProfile = await Customers.findOne({
-// //       user: isUserExist._id,
-// //     }).populate('user')
-// //     return getProfile
-// //   } else if (isUserExist.role === UserRole.superAdmin) {
-// //     const superAdminProfile = await User.findOne(
-// //       { _id: userID },
-// //       { email: 1, contactNumber: 1, role: 1, _id: 0 }
-// //     )
-// //     return superAdminProfile
-// //   }
-// // }
+  if (isUserExist.role === UserRole.admin) {
+    const getProfile = await Admin.findOne({ user: isUserExist._id }).populate(
+      'user',
+    );
+    return getProfile;
+  } else if (isUserExist.role === UserRole.customer) {
+    const getProfile = await Customers.findOne({
+      user: isUserExist._id,
+    }).populate('user');
+    return getProfile;
+  } else if (isUserExist.role === UserRole.superAdmin) {
+    const superAdminProfile = await User.findOne(
+      { _id: userID },
+      { email: 1, contactNumber: 1, role: 1, _id: 0 },
+    );
+    return superAdminProfile;
+  }
+};
 
 // //soft delete
 // // const deleteUser = async (id: string) => {
@@ -261,14 +165,9 @@
 // //   return updatedUser
 // // }
 
-// export const UserService = {
-//   registerUser,
-
-//   // createAdmin,
-//   // getAllCustomersFromDB,
-//   // getMe,
-//   // deleteUser,
-//   // getAllAdmin,
-//   // updateMyProfile,
-//   // updateUserProfileByAdmin,
-// };
+export const UserService = {
+  getMe,
+  // updateMyProfile,
+  // updateUserProfileByAdmin,
+  // deleteUser,
+};

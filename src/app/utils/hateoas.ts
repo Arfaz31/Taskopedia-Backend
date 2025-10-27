@@ -18,6 +18,12 @@ export const generateResourceLinks = (
   };
 };
 
+export const generateHateoasLinks = (
+  links: Record<string, Link>,
+): Record<string, Link> => {
+  return links;
+};
+
 export const generateRegisterLinks = (): Record<string, Link> => {
   const authBaseUrl = `/auth`;
   return {
@@ -26,11 +32,11 @@ export const generateRegisterLinks = (): Record<string, Link> => {
   };
 };
 
-export const generateLoginLinks = (userId: string): Record<string, Link> => {
+export const generateLoginLinks = () => {
   const authBaseUrl = `/auth`;
   return {
     self: { href: `${authBaseUrl}/signin`, method: 'POST' },
-    profile: { href: `$users/${userId}`, method: 'GET' },
+    profile: { href: `users/me`, method: 'GET' },
     signup: { href: `${authBaseUrl}/signup`, method: 'POST' },
   };
 };

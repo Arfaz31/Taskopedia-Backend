@@ -1,16 +1,12 @@
-import { Types } from 'mongoose'
+import { Types } from 'mongoose';
 
-type TGender = 'male' | 'female'
+type TGender = 'male' | 'female';
 
 export interface IAdmin {
-  fullName: string
-  user: Types.ObjectId
-  email: string
-  contactNumber: string
-  emergencyContact: string
-  gender: TGender
-  profileImage?: string
-  dateOfBirth?: string
-  address: string
-  isDeleted: boolean
+  fullName: string;
+  user: Types.ObjectId;
+  email: string;
+  profileImage?: string;
+  address?: string;
+  isDeleted: boolean;
 }

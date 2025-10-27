@@ -2,7 +2,11 @@ import catchAsync from '../../utils/catchAsync';
 import sendResponse from '../../utils/sendResponse';
 import httpStatus from 'http-status';
 import { AuthService } from './auth.service';
-import { generateRegisterLinks } from '../../utils/hateoas';
+import {
+  generateHateoasLinks,
+  generateLoginLinks,
+  generateRegisterLinks,
+} from '../../utils/hateoas';
 
 const register = catchAsync(async (req, res) => {
   const { password, customer } = req.body;
@@ -129,6 +133,20 @@ const updatePassword = catchAsync(async (req, res) => {
   });
 });
 
+const verifyEmail = catchAsync(async (req, res) => {
+  const { email, token } = req.body;
+  const result = await AuthService.verifyEmail(email, token);
+  const links = generateHateoasLinks({
+    self: { href: '/api/v1/auth/verify-email', method: 'POST' },
+  });
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    message: 'Email verified successfully',
+    links: links,
+    data: result,
+  });
+});
+
 export const AuthController = {
   register,
   login,
@@ -138,6 +156,7 @@ export const AuthController = {
   forgetPassword,
   resetPassword,
   updatePassword,
+  verifyEmail,
   //   verifyOtp,
   //   checkToken,
 };

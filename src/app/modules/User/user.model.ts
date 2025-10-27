@@ -1,14 +1,17 @@
-import { model, Schema } from "mongoose";
-import { IUser } from "./user.interface";
-import { AppError } from "../../Error/AppError";
-import HttpStatus from "http-status";
-import bcrypt from "bcryptjs";
-import config from "../../config";
+import { model, Schema } from 'mongoose';
+import { IUser } from './user.interface';
+import { AppError } from '../../Error/AppError';
+import HttpStatus from 'http-status';
+import bcrypt from 'bcryptjs';
+import config from '../../config';
 
 const userSchema = new Schema<IUser>(
   {
     email: {
       type: String,
+      required: true,
+      unique: true,
+      index: true,
     },
     password: {
       type: String,
@@ -22,14 +25,18 @@ const userSchema = new Schema<IUser>(
     },
     role: {
       type: String,
-      enum: ["customer", "admin", "vendor", "superAdmin"],
+      enum: ['customer', 'admin', 'vendor', 'superAdmin'],
       Required: true,
     },
     status: {
       type: String,
-      enum: ["ACTIVE", "INACTIVE"],
+      enum: ['ACTIVE', 'INACTIVE'],
       required: true,
-      default: "ACTIVE",
+      default: 'ACTIVE',
+    },
+    isVerified: {
+      type: Boolean,
+      default: false,
     },
     isDeleted: {
       type: Boolean,
@@ -38,21 +45,21 @@ const userSchema = new Schema<IUser>(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
-userSchema.pre("save", async function (next) {
+userSchema.pre('save', async function (next) {
   const user = this;
   if (user.email) {
     const isExisting = await User.findOne({
       contactNumber: user.email,
     });
     if (isExisting && this.isNew) {
-      throw new AppError(HttpStatus.BAD_REQUEST, "User already exists");
+      throw new AppError(HttpStatus.BAD_REQUEST, 'User already exists');
     }
   }
 
-  if (user.isModified("password")) {
+  if (user.isModified('password')) {
     if (user.password) {
       const password = user.password;
       user.password = await bcrypt.hash(password, Number(config.salt_rounds));
@@ -69,4 +76,4 @@ userSchema.methods.toJSON = function () {
   return userObject;
 };
 
-export const User = model<IUser>("User", userSchema);
+export const User = model<IUser>('User', userSchema);

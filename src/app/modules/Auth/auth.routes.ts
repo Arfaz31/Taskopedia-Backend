@@ -40,7 +40,7 @@ router.post(
 );
 
 // router.post(
-//   "/verify-otp",
+router.post('/verify-email', AuthController.verifyEmail);
 //   validateData(AuthValidation.otpSchemaValidation),
 //   otpVerifyLimiter,
 //   AuthController.verifyOtp

@@ -1,6 +1,6 @@
-import { TStatus } from "../../interface/common.interface";
+import { TStatus } from '../../interface/common.interface';
 
-type TRole = "customer" | "admin" | "superAdmin";
+type TRole = 'customer' | 'admin' | 'superAdmin';
 
 export interface IUser {
   email: string;
@@ -9,5 +9,6 @@ export interface IUser {
   passwordChangedAt?: Date;
   role: TRole;
   status: TStatus;
+  isVerified: boolean;
   isDeleted: boolean;
 }

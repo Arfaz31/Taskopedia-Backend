@@ -6,6 +6,7 @@ const customerSchema = new Schema<ICustomer>(
     fullName: {
       type: String,
       trim: true,
+      index: true,
     },
     user: {
       type: Schema.Types.ObjectId,

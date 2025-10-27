@@ -1,5 +1,5 @@
-import { model, Schema } from 'mongoose'
-import { IAdmin } from './admin.interface'
+import { model, Schema } from 'mongoose';
+import { IAdmin } from './admin.interface';
 
 const adminSchema = new Schema<IAdmin>(
   {
@@ -7,6 +7,7 @@ const adminSchema = new Schema<IAdmin>(
       type: String,
       required: true,
       trim: true,
+      index: true,
     },
     user: {
       type: Schema.Types.ObjectId,
@@ -18,28 +19,11 @@ const adminSchema = new Schema<IAdmin>(
       required: true,
       unique: true,
     },
-    contactNumber: {
-      type: String,
-      required: true,
-      unique: true,
-    },
-    gender: {
-      type: String,
-      enum: ['male', 'female'],
-    },
-    emergencyContact: {
-      type: String,
-      required: true,
-    },
-    dateOfBirth: {
-      type: String,
-    },
     profileImage: {
       type: String,
     },
     address: {
       type: String,
-      required: true,
     },
     isDeleted: {
       type: Boolean,
@@ -48,7 +32,7 @@ const adminSchema = new Schema<IAdmin>(
   },
   {
     timestamps: true,
-  }
-)
+  },
+);
 
-export const Admin = model<IAdmin>('Admin', adminSchema)
+export const Admin = model<IAdmin>('Admin', adminSchema);
